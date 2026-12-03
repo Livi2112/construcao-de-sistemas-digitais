@@ -1,5 +1,3 @@
-// Fila de eventos: guarda valor e instante de cada evento ate o logger ficar livre.
-// Ha uma posicao por categoria; prioridade: set point, status, maxima, minima.
 module log_queue (
     input  logic        clock,
     input  logic        reset,
@@ -39,7 +37,6 @@ module log_queue (
         end else begin
             update <= 1'b0;
 
-            // Despacho
             if (!busy && !update) begin
                 if (sp_pend) begin
                     update <= 1'b1; log_type <= 3'd2; value <= sp_val;  log_time <= sp_time;
@@ -56,7 +53,6 @@ module log_queue (
                 end
             end
 
-            // Captura (vem depois do despacho para nunca perder um evento novo)
             if (sp_event) begin
                 sp_pend <= 1'b1; sp_val <= set_point; sp_time <= time_bcd;
             end

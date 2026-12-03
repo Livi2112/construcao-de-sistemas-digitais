@@ -11,10 +11,6 @@ module temp_monitor (
     output logic uart_tx,
 );
 
-// VGA
-
-
-// PS2
 logic new_ps2_data;
 logic new_ps2_data_flag;
 
@@ -100,7 +96,7 @@ always_ff@(posedge clk) begin
             end
             temp_state <= 4'hb;
         end
-        else if(temp_decimal < (temp_hist + 9'd10))begin
+        else if(temp_decimal < (temp_hist - 9'd10))begin
             if(temp_state != 4'hd) begin
                 log_update <= 1'b1;
                 log_type   <= 3'd4;
@@ -116,17 +112,9 @@ always_ff@(posedge clk) begin
             end
             temp_state <= 4'hc;
         end
-        
+
         temp_digits <= {temp_state, temp_state, temp_state, temp_state, digits_bcd, 4'hE};
     end
 end
-
-
-// UART
-
-// D7S
-
-
-
 
 endmodule

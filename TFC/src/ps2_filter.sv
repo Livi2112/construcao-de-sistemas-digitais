@@ -1,5 +1,3 @@
-// Sincroniza e filtra os sinais do teclado antes do ps2_controller.
-// ps2_clk so muda de nivel apos 8 amostras iguais (elimina ruido).
 module ps2_filter (
     input  logic clock,
     input  logic ps2_clk_i,

@@ -1,5 +1,3 @@
-// Registrador de deslocamento usado como FIFO do historico:
-// o dado novo entra na posicao 0 e o mais antigo (posicao SIZE-1) e descartado.
 module shift_reg #(
     parameter int DATA_WIDTH = 8,
     parameter int SIZE       = 4
@@ -16,7 +14,11 @@ module shift_reg #(
 
     always_ff @(posedge clk) begin
         if (en) begin
-            shift_data <= {shift_data[(DATA_WIDTH*(SIZE-1))-1:0], data_i};
+            if (SIZE == 1) begin
+                shift_data <= data_i;
+            end else begin
+                shift_data <= {shift_data[(DATA_WIDTH*(SIZE-1))-1:0], data_i};
+            end
         end
     end
 

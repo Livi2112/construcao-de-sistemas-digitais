@@ -1,20 +1,19 @@
-// FSM de status: compara a temperatura com a faixa [limit_low, limit_high].
 module status_monitor (
     input  logic       clock,
     input  logic       reset,
-    input  logic       sample,          // pulso: nova leitura em temperature
-    input  logic       new_limits,      // pulso: set point alterado
+    input  logic       sample,          
+    input  logic       new_limits,
     input  logic [9:0] temperature,
     input  logic [9:0] limit_low,
     input  logic [9:0] limit_high,
     output logic [1:0] status,
-    output logic       changed          // pulso
+    output logic       changed
 );
     typedef enum logic [1:0] {
-        ST_INIT  = 2'd0,    // sem leitura
-        ST_UNDER = 2'd1,    // ABAIXO: aquecer
-        ST_OK    = 2'd2,    // NORMAL
-        ST_OVER  = 2'd3     // ACIMA: resfriar
+        ST_INIT  = 2'd0,
+        ST_UNDER = 2'd1,
+        ST_OK    = 2'd2,
+        ST_OVER  = 2'd3
     } status_t;
 
     status_t state, next_state;

@@ -28,6 +28,6 @@ decoder #(.IN_WIDTH(3)) u_decoder (
     .data_out (display_en_inv)
 );
 
-assign display_en = ~one_hot;
+assign display_en = ~display_en_inv;
 
 endmodule

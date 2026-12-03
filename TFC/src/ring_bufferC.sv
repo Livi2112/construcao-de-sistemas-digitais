@@ -39,11 +39,11 @@ module ring_buffer #(
     end
 
     // Buffer circular
-    shift_reg #(.WIDTH(TEMP_W + 1),.DEPTH(DEPTH)) u_sr (
-        .clock(clock),
+    shift_reg #(.DATA_WIDTH(TEMP_W + 1),.SIZE(DEPTH)) u_sr (
+        .clk(clock),
         .en   (sr_en),
-        .din  (sr_din),
-        .dout (sr_dout)
+        .data_i  (sr_din),
+        .data_o (sr_dout)
     );
 
     assign out_valid = !clearing && sr_dout[TEMP_W];

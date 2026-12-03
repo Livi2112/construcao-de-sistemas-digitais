@@ -35,11 +35,11 @@ vga_timing int_timing(
 
 assign video_on = von_timing;
 
-shift_reg #(.WIDTH(3), .DEPTH(LATENCY)) int_sreg (
-    .clock(clock),
+shift_reg #(.DATA_WIDTH(3), .SIZE(LATENCY)) int_sreg (
+    .clk(clock),
     .en   (pixel_tick),
-    .din  ({hs_timing, vs_timing, von_timing}),
-    .dout ({hs_delay, vs_delay, von_delay})
+    .data_i  ({hs_timing, vs_timing, von_timing}),
+    .data_o ({hs_delay, vs_delay, von_delay})
 );
 
 always_ff @(posedge clock or posedge reset) begin
@@ -58,8 +58,5 @@ always_ff @(posedge clock or posedge reset) begin
 
 
 end
-
-
-
 
 endmodule

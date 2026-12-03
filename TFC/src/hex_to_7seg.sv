@@ -1,14 +1,3 @@
-/*
-    Entrada:
-    in[4]   = ponto decimal (1 = aceso)
-    in[3:0] = codigo do digito
-    Saida (ativa em 0): {DP, g, f, e, d, c, b, a}
-
-    Codigos especiais:
-    B = traco superior (ACIMA)     C = traco central (NORMAL)
-    D = traco inferior (ABAIXO)    E = apagado
-*/
-
 module hex_to_7seg (
     input  logic [4:0] in,
     output logic [7:0] seg_out

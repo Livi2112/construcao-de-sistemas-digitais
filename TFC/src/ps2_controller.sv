@@ -1,8 +1,3 @@
-/*  
-    WARNING!
-    PARITY BIT CHECKING NOT YET IMPLEMENTED
-*/
-
 module ps2_controller
 (
     input  logic rst,

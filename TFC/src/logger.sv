@@ -1,12 +1,11 @@
-// Monta e transmite uma linha de log:  [HH:MM:SS] <mensagem>XX,XC\r\n
 module logger #(
     parameter int CLKS_PER_BIT = 868
 )(
     input  logic        clk,
     input  logic        reset,
-    input  logic [9:0]  value,        // temperatura em decimos de grau
-    input  logic [23:0] time_bcd,     // HHMMSS em BCD
-    input  logic        update,       // pulso: registrar novo evento
+    input  logic [9:0]  value,
+    input  logic [23:0] time_bcd,
+    input  logic        update, 
     input  logic [2:0]  log_type,
     output logic        busy,
     output logic        tx
@@ -26,7 +25,7 @@ module logger #(
     localparam logic [8*29-1:0] STR_UNDR = "Temperatura abaixo da faixa: ";
     localparam logic [8*29-1:0] STR_OK   = "Temperatura dentro da faixa: ";
 
-    localparam logic [5:0] TLEN = 6'd11;     // tamanho de "[HH:MM:SS] "
+    localparam logic [5:0] TLEN = 6'd11;
 
     logic [9:0]  value_r;
     logic [23:0] time_r;
@@ -41,8 +40,8 @@ module logger #(
 
     logic [5:0] cnt;
     logic [5:0] plen;
-    logic [5:0] mpos;       // posicao dentro da mensagem
-    logic [5:0] vpos;       // posicao dentro do valor
+    logic [5:0] mpos;
+    logic [5:0] vpos;
     logic [7:0] cur_char;
     logic       skip_char;
     logic       last_char;

@@ -1,12 +1,10 @@
-// Top do sistema de monitoramento digital de temperatura (Nexys A7).
-// Temperaturas sao tratadas em decimos de grau Celsius (250 = 25,0 C).
 module temp_monitor #(
-    parameter int CLK_HZ         = 100_000_000,
-    parameter int BAUD           = 115_200,
-    parameter int I2C_CLK_DIV    = 250,
-    parameter int I2C_WAIT_TICKS = 200_000,       // 0,5 s entre leituras
-    parameter int DISPLAY_DIV    = 100_000,
-    parameter int HIST_SIZE      = 100
+    parameter CLK_HZ         = 100000000,
+    parameter BAUD           = 115200,
+    parameter I2C_CLK_DIV    = 250,
+    parameter I2C_WAIT_TICKS = 200000,
+    parameter DISPLAY_DIV    = 100000,
+    parameter HIST_SIZE      = 100
 )(
     input  logic       clock,
     input  logic       reset,
@@ -20,7 +18,13 @@ module temp_monitor #(
     output logic [7:0] display,
     output logic [7:0] display_en,
 
-    output logic       uart_txd
+    output logic       uart_txd,
+
+    output logic[3:0] color_red,
+    output logic[3:0] color_green,
+    output logic[3:0] color_blue,
+    output logic vga_hs,
+    output logic vga_vs
 );
 
 // ---------------- Reset: assercao assincrona, liberacao sincrona ----------------
@@ -262,9 +266,46 @@ display7seg_controller u_display (
     .display_en (display_en)
 );
 
-// ---------------- VGA (a implementar) ----------------
-// Sinais disponiveis para conectar: temperature, set_point, limit_low,
-// limit_high, status, min_temp, max_temp, time_bcd, history, history_count
-vga_controller vga ();
+logic [9:0] pixel_x, pixel_y;
+logic pixel_tick, video_on, frame_tick;
+logic [11:0] color;
+
+logic [9:0]time_min_dec;
+logic [9:0]time_seg_dec;
+
+bcd_to_decimal u_bcd_to_decimal_min (
+    .digits  (time_bcd[15:8]),
+    .decimal (time_min_dec)
+);
+
+bcd_to_decimal u_bcd_to_decimal_seg (
+    .digits  (time_bcd[7:0]),
+    .decimal (time_seg_dec)
+);
+
+vga_interface #(.LATENCY(1)) top_vga (
+    .clock(clock), .reset(reset), .color_in(color),
+    .color_red(color_red), .color_green(color_green), .color_blue(color_blue),
+    .vga_hs(vga_hs), .vga_vs(vga_vs),
+    .pixel_x(pixel_x), .pixel_y(pixel_y),
+    .pixel_tick(pixel_tick), .video_on(video_on), .frame_tick(frame_tick)
+);
+
+controlador_grafico top_graf (
+    .clock(clock), .reset(reset),
+    .pixel_tick(pixel_tick), .frame_tick(frame_tick),
+    .pixel_x(pixel_x), .pixel_y(pixel_y),
+    .temp_valid(sensor_valid),
+    .temp_atual(temperature),
+    .temp_max(set_point+10'd10),
+    .temp_min(set_point-10'd10),
+    .temp_setp(set_point),
+    .ext_min(min_temp),
+    .ext_max(max_temp),
+    .status(status),
+    .time_min(time_min_dec),
+    .time_sec(time_seg_dec),
+    .color(color)
+);
 
 endmodule

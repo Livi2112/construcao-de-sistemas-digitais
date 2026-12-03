@@ -1,4 +1,3 @@
-// Temperaturas extremas desde o ultimo reset.
 module min_max (
     input  logic       clock,
     input  logic       reset,
@@ -7,8 +6,8 @@ module min_max (
     output logic       valid,
     output logic [9:0] min_temp,
     output logic [9:0] max_temp,
-    output logic       new_min,         // pulso
-    output logic       new_max          // pulso
+    output logic       new_min,
+    output logic       new_max
 );
     always_ff @(posedge clock or posedge reset) begin
         if (reset) begin

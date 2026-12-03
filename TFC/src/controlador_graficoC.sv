@@ -28,10 +28,8 @@ localparam int GRAPH_Y1 = GRAPH_Y0 + GRAPH_H - 1;
 localparam int SAMPLE_PIXELS = 4;
 localparam int N_SAMPLES     = GRAPH_W / SAMPLE_PIXELS;   // 128 amostras
 
-localparam bit DEMO = 1;   // 1 = anel começa com uma curva de demonstração; 0 = vazio (uso real)
-
 // ---------------- cores ----------------
-localparam logic [11:0] COLOR_BG     = 12'h001;
+localparam logic [11:0] COLOR_BG     = 12'h000;
 localparam logic [11:0] COLOR_GRAPH  = 12'h444;
 localparam logic [11:0] COLOR_SETP   = 12'hFF0;
 localparam logic [11:0] COLOR_MAX    = 12'hF00;
@@ -60,7 +58,7 @@ logic       s_valid;
 logic [9:0] s_temp;
 logic [$clog2(N_SAMPLES):0] n_medidas;   // número de medidas (para o texto, depois)
 
-ring_buffer #(.DEPTH(N_SAMPLES), .TEMP_W(10), .DEMO_FILL(DEMO)) u_ring (
+ring_buffer #(.DEPTH(N_SAMPLES), .TEMP_W(10)) u_ring (
     .clock      (clock),
     .reset      (reset),
     .rotate     (rotate),
