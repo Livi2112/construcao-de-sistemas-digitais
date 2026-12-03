@@ -68,7 +68,7 @@ module text_layer (
             default: row = '0;
         endcase
 
-        word = (status == 2'b01) ? "ABAIXO" : (status == 2'b10) ? "ACIMA " : "NORMAL";
+        word = (status == 2'b01) ? "ABAIXO" : (status == 2'b10) ? "NORMAL" : "ACIMA";
 
         ch = (cc < 6'd40) ? row[8*(39 - cc) +: 8] : 8'h20;      // texto fixo da string
 
@@ -149,7 +149,7 @@ module text_layer (
 
     // texto branco; a palavra de status muda de cor (verde, ciano, vermelho)
     assign text_color = (cr == 4'd5 && cc >= 6'd9 && cc <= 6'd14)
-                        ? ((status == 2'b01) ? 12'h0CF : (status == 2'b10) ? 12'hF00 : 12'h0F0)
+                        ? ((status == 2'b01) ? 12'h0CF : (status == 2'b10) ? 12'h0F0 : 12'hF00)
                         : 12'hFFF;
 
 endmodule

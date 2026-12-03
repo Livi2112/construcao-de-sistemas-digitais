@@ -38,23 +38,14 @@ end
 
 assign rst = rst_pipe[1];
 
-// ---------------- Teclado PS/2 e set point ----------------
-logic       ps2_clk_f, ps2_data_f;
+// ---------------- Teclado PS/2 e set point (sem ps2_filter) ----------------
 logic [7:0] ps2_code;
 logic       ps2_flag;
 
-ps2_filter u_ps2_filter (
-    .clock      (clock),
-    .ps2_clk_i  (ps2_clk),
-    .ps2_data_i (ps2_data),
-    .ps2_clk_o  (ps2_clk_f),
-    .ps2_data_o (ps2_data_f)
-);
-
 ps2_controller u_ps2 (
     .rst    (rst),
-    .clk    (ps2_clk_f),
-    .data   (ps2_data_f),
+    .clk    (ps2_clk),
+    .data   (ps2_data),
     .data_o (ps2_code),
     .flag   (ps2_flag)
 );
@@ -189,37 +180,105 @@ always_ff @(posedge clock or posedge rst) begin
     else if (hist_push && history_count < HIST_SIZE)  history_count <= history_count + 1'b1;
 end
 
-// ---------------- Log via UART ----------------
-logic        log_busy, log_update;
-logic [2:0]  log_type;
-logic [9:0]  log_value;
-logic [23:0] log_time;
+// ---------------- Log via UART (com sistema de pendências para não perder dados) ----------------
+logic       log_busy, log_update;
+logic [2:0] log_type;
+logic [9:0] log_value;
+logic [2:0] st_type;
 
-log_queue u_log_queue (
-    .clock        (clock),
-    .reset        (rst),
-    .time_bcd     (time_bcd),
-    .sp_event     (new_set_point),
-    .set_point    (set_point),
-    .status_event (status_changed),
-    .status       (status),
-    .temperature  (temperature),
-    .max_event    (new_max),
-    .max_temp     (max_temp),
-    .min_event    (new_min),
-    .min_temp     (min_temp),
-    .busy         (log_busy),
-    .update       (log_update),
-    .log_type     (log_type),
-    .value        (log_value),
-    .log_time     (log_time)
-);
+always_comb begin
+    case (status)
+        2'd3:    st_type = 3'd3;   // ACIMA
+        2'd1:    st_type = 3'd4;   // ABAIXO
+        default: st_type = 3'd5;   // NORMAL
+    endcase
+end
+
+// Detectores de borda para capturar os eventos
+logic new_set_point_d, sp_event;
+logic status_changed_d, st_event;
+logic new_max_d, max_event;
+logic new_min_d, min_event;
+
+always_ff @(posedge clock or posedge reset) begin
+    if (reset) begin
+        new_set_point_d  <= 1'b0;
+        status_changed_d <= 1'b0;
+        new_max_d        <= 1'b0;
+        new_min_d        <= 1'b0;
+    end else begin
+        new_set_point_d  <= new_set_point;
+        status_changed_d <= status_changed;
+        new_max_d        <= new_max;
+        new_min_d        <= new_min;
+    end
+end
+
+assign sp_event  = new_set_point && !new_set_point_d;
+assign st_event  = status_changed && !status_changed_d;
+assign max_event = new_max && !new_max_d;
+assign min_event = new_min && !new_min_d;
+
+// Registradores de pendência (guardam o evento até a UART conseguir enviar)
+logic       sp_pend, st_pend, max_pend, min_pend;
+logic [9:0] sp_val, st_val, max_val, min_val;
+logic [2:0] st_type_val;
+
+always_ff @(posedge clock or posedge reset) begin
+    if (reset) begin
+        sp_pend     <= 1'b0; sp_val     <= '0;
+        st_pend     <= 1'b0; st_val     <= '0; st_type_val <= '0;
+        max_pend    <= 1'b0; max_val    <= '0;
+        min_pend    <= 1'b0; min_val    <= '0;
+    end else begin
+        // Captura e trava o evento quando ele ocorre
+        if (sp_event)  begin sp_pend  <= 1'b1; sp_val  <= set_point; end
+        if (st_event)  begin st_pend  <= 1'b1; st_val  <= temperature; st_type_val <= st_type; end
+        if (max_event) begin max_pend <= 1'b1; max_val <= max_temp; end
+        if (min_event) begin min_pend <= 1'b1; min_val <= min_temp; end
+
+        // Limpa a pendência apenas quando o logger aceitar o envio (log_update)
+        if (log_update) begin
+            if      (log_type == 3'd2) sp_pend  <= 1'b0;
+            else if (log_type >= 3'd3) st_pend  <= 1'b0;
+            else if (log_type == 3'd0) max_pend <= 1'b0;
+            else if (log_type == 3'd1) min_pend <= 1'b0;
+        end
+    end
+end
+
+// Arbitragem: envia a próxima pendência assim que o logger estiver livre (!log_busy)
+always_comb begin
+    log_update = 1'b0;
+    log_type   = '0;
+    log_value  = '0;
+
+    if (!log_busy) begin
+        if (sp_pend) begin
+            log_update = 1'b1;
+            log_type   = 3'd2;
+            log_value  = sp_val;
+        end else if (st_pend) begin
+            log_update = 1'b1;
+            log_type   = st_type_val;
+            log_value  = st_val;
+        end else if (max_pend) begin
+            log_update = 1'b1;
+            log_type   = 3'd0;
+            log_value  = max_val;
+        end else if (min_pend) begin
+            log_update = 1'b1;
+            log_type   = 3'd1;
+            log_value  = min_val;
+        end
+    end
+end
 
 logger #(.CLKS_PER_BIT(CLK_HZ / BAUD)) u_logger (
     .clk      (clock),
     .reset    (rst),
     .value    (log_value),
-    .time_bcd (log_time),
+    .time_bcd (time_bcd),
     .update   (log_update),
     .log_type (log_type),
     .busy     (log_busy),

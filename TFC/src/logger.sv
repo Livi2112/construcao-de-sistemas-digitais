@@ -20,7 +20,7 @@ module logger #(
 
     localparam logic [8*24-1:0] STR_MAX  = "Nova temperatura maxima ";
     localparam logic [8*24-1:0] STR_MIN  = "Nova temperatura minima ";
-    localparam logic [8*24-1:0] STR_SP   = "Novo set point (+/-1C): ";
+    localparam logic [8*24-1:0] STR_SP = "Novo set point (+/-1C): ";
     localparam logic [8*28-1:0] STR_OVER = "Temperatura acima da faixa: ";
     localparam logic [8*29-1:0] STR_UNDR = "Temperatura abaixo da faixa: ";
     localparam logic [8*29-1:0] STR_OK   = "Temperatura dentro da faixa: ";
