@@ -1,6 +1,5 @@
-// Tempo desde o reset em BCD (HH:MM:SS) e um pulso a cada segundo.
 module elapsed_time #(
-    parameter int CLK_HZ = 100_000_000
+    parameter int CLK_HZ = 100000000
 )(
     input  logic        clock,
     input  logic        reset,

@@ -1,7 +1,4 @@
-/*
-    Divisor de clock: clk_out troca de nivel a cada DIV ciclos de clk_in,
-    portanto f(clk_out) = f(clk_in) / (2*DIV).
-*/
+//f(clk_out) = f(clk_in) / (2*DIV).
 
 module clock_div #(parameter int DIV = 2)
 (
