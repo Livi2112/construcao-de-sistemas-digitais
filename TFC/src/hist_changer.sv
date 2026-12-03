@@ -1,11 +1,3 @@
-/*
-    Configuracao do set point pelo teclado PS/2 (scan code set 2).
-
-    Digitos 0-9 (fileira superior ou teclado numerico), ',' ou '.' para a casa
-    decimal, ENTER confirma, BACKSPACE apaga, ESC cancela.
-    Faixa aceita: 1,0 a 98,9 graus. Histerese fixa de +/-1,0 grau.
-    Valores em decimos de grau.
-*/
 module hist_changer #(
     parameter logic [9:0] DEFAULT_SP = 10'd250,
     parameter logic [9:0] HYSTERESIS = 10'd10
