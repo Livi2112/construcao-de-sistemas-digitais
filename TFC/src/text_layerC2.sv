@@ -2,12 +2,12 @@
 module text_layer (
     input  logic        clock,
     input  logic [9:0]  pixel_x, pixel_y,
-    input  logic [9:0]  temp_atual, temp_setp, ext_min, ext_max,   // décimos de °C (até 99,9)
-    input  logic [1:0]  status,                                    // 00 NORMAL, 01 ABAIXO, 10 ACIMA
-    input  logic [6:0]  time_min,                                  // 0 a 99
-    input  logic [5:0]  time_sec,                                  // 0 a 59
-    input  logic [7:0]  n_medidas,                                 // 0 a 128
-    output logic        in_text,                                   // este pixel é tinta?
+    input  logic [9:0]  temp_atual, temp_setp, ext_min, ext_max,   
+    input  logic [1:0]  status,                                 
+    input  logic [6:0]  time_min,                                 
+    input  logic [5:0]  time_sec,
+    input  logic [7:0]  n_medidas,                               
+    output logic        in_text,                                 
     output logic [11:0] text_color
 );
 
