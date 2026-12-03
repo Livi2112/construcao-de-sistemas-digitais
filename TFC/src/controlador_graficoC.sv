@@ -6,19 +6,19 @@ module controlador_grafico
     input  logic        frame_tick,
     input  logic [9:0]  pixel_x,
     input  logic [9:0]  pixel_y,
-    input  logic        temp_valid,   // pulso: nova leitura de temperatura
-    input  logic [9:0]  temp_atual,   // décimos de °C
-    input  logic [9:0]  temp_max,     // limite superior da histerese (linha vermelha)
-    input  logic [9:0]  temp_min,     // limite inferior da histerese (linha ciano)
-    input  logic [9:0]  temp_setp,    // set point (linha amarela)
-    input  logic [9:0]  ext_min,      // menor temperatura medida desde o reset (texto)
-    input  logic [9:0]  ext_max,      // maior temperatura medida desde o reset (texto)
-    input  logic [1:0]  status,       // 00 NORMAL, 01 ABAIXO, 10 ACIMA
-    input  logic [6:0]  time_min,     // tempo desde o reset: minutos (0 a 99)
-    input  logic [5:0]  time_sec,     // tempo desde o reset: segundos (0 a 59)
+    input  logic        temp_valid,   
+    input  logic [9:0]  temp_atual,   
+    input  logic [9:0]  temp_max,     
+    input  logic [9:0]  temp_min,     
+    input  logic [9:0]  temp_setp,    
+    input  logic [9:0]  ext_min,      
+    input  logic [9:0]  ext_max,      
+    input  logic [1:0]  status,       
+    input  logic [6:0]  time_min,     
+    input  logic [5:0]  time_sec,     
     output logic [11:0] color
 );
-// ---------------- layout ----------------
+
 localparam int GRAPH_X0 = 64;
 localparam int GRAPH_Y0 = 160;
 localparam int GRAPH_W  = 512;
@@ -28,7 +28,7 @@ localparam int GRAPH_Y1 = GRAPH_Y0 + GRAPH_H - 1;
 localparam int SAMPLE_PIXELS = 4;
 localparam int N_SAMPLES     = GRAPH_W / SAMPLE_PIXELS;   // 128 amostras
 
-// ---------------- cores ----------------
+
 localparam logic [11:0] COLOR_BG     = 12'h000;
 localparam logic [11:0] COLOR_GRAPH  = 12'h444;
 localparam logic [11:0] COLOR_SETP   = 12'hFF0;
@@ -42,13 +42,13 @@ logic [11:0] color_next;
 assign in_graph = (GRAPH_X0 <= pixel_x && pixel_x <= GRAPH_X1 &&
                    GRAPH_Y0 <= pixel_y && pixel_y <= GRAPH_Y1);
 
-// ---------------- linhas de set point e histerese ----------------
+
 logic [9:0] y_max, y_min, y_setp;
 temp_to_y #(.GRAPH_Y1 (GRAPH_Y1), .GRAPH_H (GRAPH_H)) max_to_y  (.temp(temp_max),  .y(y_max));
 temp_to_y #(.GRAPH_Y1 (GRAPH_Y1), .GRAPH_H (GRAPH_H)) min_to_y  (.temp(temp_min),  .y(y_min));
 temp_to_y #(.GRAPH_Y1 (GRAPH_Y1), .GRAPH_H (GRAPH_H)) setp_to_y (.temp(temp_setp), .y(y_setp));
 
-// ---------------- anel de amostras e curva ----------------
+
 // o anel avança 1 passo no último pixel de cada grupo de 4 colunas, dentro do gráfico
 logic rotate;
 assign rotate = pixel_tick && (pixel_x >= GRAPH_X0) && (pixel_x <= GRAPH_X1) &&
@@ -82,7 +82,7 @@ curve_layer #(.GRAPH_X0(GRAPH_X0), .SAMPLE_PIXELS(SAMPLE_PIXELS), .THICK(2)) u_c
     .in_curve     (in_curve)
 );
 
-// ---------------- texto (área acima do gráfico) ----------------
+
 logic        in_text;
 logic [11:0] text_color;
 
@@ -102,7 +102,7 @@ text_layer u_text (
     .text_color (text_color)
 );
 
-// ---------------- mixer: a última atribuição vence ----------------
+
 always_comb begin
     color_next = COLOR_BG;
     if (in_graph) begin
